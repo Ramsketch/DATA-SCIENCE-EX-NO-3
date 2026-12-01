@@ -1,34 +1,46 @@
-## EXNO-3-DS
+# EX:03 Feature Encoding and Transformation
+
+## DEVELOPED BY: RAMKUMAR S
+## REGISTER NUMBER: 212225240115
 
 # AIM:
 To read the given data and perform Feature Encoding and Transformation process and save the data to a file.
 
 # ALGORITHM:
-STEP 1:Read the given Data.
 
-STEP 2:Clean the Data Set using Data Cleaning Process.
+## STEP 1:Read the given Data.
 
-STEP 3:Apply Feature Encoding for the feature in the data set.
+## STEP 2:Clean the Data Set using Data Cleaning Process.
 
-STEP 4:Apply Feature Transformation for the feature in the data set.
+## STEP 3:Apply Feature Encoding for the feature in the data set.
 
-STEP 5:Save the data to the file.
+## STEP 4:Apply Feature Transformation for the feature in the data set.
+
+## STEP 5:Save the data to the file.
 
 # FEATURE ENCODING:
-1. Ordinal Encoding
-An ordinal encoding involves mapping each unique label to an integer value. This type of encoding is really only appropriate if there is a known relationship between the categories. This relationship does exist for some of the variables in our dataset, and ideally, this should be harnessed when preparing the data.
 
-2. Label Encoding
+## 1. Ordinal Encoding
+
+An ordinal encoding involves mapping each unique label to an integer value. This type of encoding is really only appropriate if there is a known relationship between the categories. This relationship does exist 
+for some of the variables in our dataset, and ideally, this should be harnessed when preparing the data.
+
+## 2. Label Encoding
+
 Label encoding is a simple and straight forward approach. This converts each value in a categorical column into a numerical value. Each value in a categorical column is called Label.
 
-3. Binary Encoding
+## 3. Binary Encoding
+
 Binary encoding converts a category into binary digits. Each binary digit creates one feature column. If there are n unique categories, then binary encoding results in the only log(base 2)ⁿ features.
 
-4. One Hot Encoding
+## 4. One Hot Encoding
+
 We use this categorical data encoding technique when the features are nominal(do not have any order). In one hot encoding, for each level of a categorical feature, we create a new variable. Each category is mapped with a binary variable containing either 0 or 1. Here, 0 represents the absence, and 1 represents the presence of that category.
 
 # Methods Used for Data Transformation:
-  # 1. FUNCTION TRANSFORMATION
+
+   ## 1. FUNCTION TRANSFORMATION
+   
 • Log Transformation
 
 • Reciprocal Transformation
@@ -37,14 +49,172 @@ We use this categorical data encoding technique when the features are nominal(do
 
 • Square Transformation
 
-  # 2. POWER TRANSFORMATION
+   ## 2. POWER TRANSFORMATION
+   
 • Boxcox method
 
 • Yeojohnson method
 
 # CODING AND OUTPUT:
-       # INCLUDE YOUR CODING AND OUTPUT SCREENSHOTS HERE
-# RESULT:
-       # INCLUDE YOUR RESULT HERE
+```
+# FEATURE TRANSFORMATION - TITANIC DATASET
 
+# Step 1: Import Libraries
+import pandas as pd
+import numpy as np
+import seaborn as sns
+import matplotlib.pyplot as plt
+
+from scipy import stats
+from sklearn.preprocessing import PowerTransformer
+
+# Step 2: Load Dataset
+data = sns.load_dataset('titanic')
+
+# Step 3: Check Fare Column
+print("Fare Information:\n", data['fare'].describe())
+print("Missing Values:", data['fare'].isnull().sum())
+print("Zero Values:", (data['fare'] == 0).sum())
+
+# Step 4: Store Original Fare
+fare_data = pd.DataFrame()
+fare_data['fare'] = data['fare']
+
+# Step 5: Feature Transformations
+fare_data['log_fare'] = np.log1p(data['fare'])
+
+fare_data['reciprocal_fare'] = np.where(
+    data['fare'] > 0, 1 / data['fare'], np.nan
+)
+
+fare_data['sqrt_fare'] = np.sqrt(data['fare'])
+
+fare_data['square_fare'] = np.square(data['fare'])
+
+positive_fare = data['fare'] > 0
+
+fare_data['boxcox_fare'] = np.nan
+
+fare_data.loc[positive_fare, 'boxcox_fare'] = stats.boxcox(
+    data.loc[positive_fare, 'fare']
+)[0]
+
+pt = PowerTransformer(method='yeo-johnson')
+
+fare_data['yeojohnson_fare'] = pt.fit_transform(
+    data[['fare']]
+)
+
+# Step 6: Display All Values in One DataFrame
+print("\nTransformed Fare Data:")
+print(fare_data.head(10))
+
+# Step 7: Visualize All Transformations in One Graph
+fare_data.plot(
+    kind='hist',
+    bins=30,
+    alpha=0.5,
+    figsize=(12, 6),
+    title='Comparison of Fare Transformations'
+)
+
+plt.xlabel('Fare Values')
+plt.ylabel('Frequency')
+plt.show()
+
+# Step 8: Compare Skewness
+print("\nSkewness Comparison:")
+print(fare_data.skew())
+```
+# OUTPUT:
+
+<img width="422" height="253" alt="Screenshot 2026-11-30 154427" src="https://github.com/user-attachments/assets/81d0cdad-9eb7-4911-b2d8-8f39709791f9" />
+
+
+<img width="1248" height="606" alt="Screenshot 2026-11-30 154455" src="https://github.com/user-attachments/assets/875c23ef-96ff-442a-94d9-b96e2fb8c6d6" />
+
+
+<img width="487" height="192" alt="Screenshot 2026-11-30 154459" src="https://github.com/user-attachments/assets/317efc71-5a38-4c74-9e60-284fd9af207d" />
+
+# CODING AND OUTPUT:
+```
+# FEATURE ENCODING - TITANIC DATASET
+
+# Step 1: Import Libraries
+import pandas as pd
+import seaborn as sns
+from sklearn.preprocessing import LabelEncoder, OrdinalEncoder
+
+# Step 2: Load Dataset
+data = sns.load_dataset('titanic')
+
+# Rename sex column as gender
+data.rename(columns={'sex': 'gender'}, inplace=True)
+
+# Step 3: Create a Copy
+encoded_data = data.copy()
+
+# Step 4: Label Encoding
+le = LabelEncoder()
+encoded_data['gender_label'] = le.fit_transform(encoded_data['gender'])
+
+# Step 5: Ordinal Encoding
+oe = OrdinalEncoder(categories=[[1, 2, 3]])
+encoded_data['pclass_ordinal'] = oe.fit_transform(encoded_data[['pclass']])
+
+# Step 6: One-Hot Encoding
+onehot = pd.get_dummies(encoded_data['embarked'], prefix='embarked', dtype=int)
+encoded_data = pd.concat([encoded_data, onehot], axis=1)
+
+# Step 7: Binary Encoding
+gender_num = encoded_data['gender'].map({'female': 1, 'male': 2})
+encoded_data['gender_binary'] = gender_num.apply(lambda x: format(x, '02b'))
+
+# Step 8: Frequency Encoding
+freq = encoded_data['embarked'].value_counts(normalize=True)
+encoded_data['embarked_frequency'] = encoded_data['embarked'].map(freq)
+
+# Step 9: Target Encoding
+target = encoded_data.groupby('gender')['survived'].mean()
+encoded_data['gender_target'] = encoded_data['gender'].map(target)
+
+# Step 10: Count Encoding
+count = encoded_data['embarked'].value_counts()
+encoded_data['embarked_count'] = encoded_data['embarked'].map(count)
+
+# Step 11: Display Results
+print("\nOriginal and Encoded Features:")
+print(encoded_data[
+    ['gender', 'gender_label', 'gender_binary',
+     'pclass', 'pclass_ordinal',
+     'embarked', 'embarked_C', 'embarked_Q', 'embarked_S',
+     'embarked_frequency', 'embarked_count', 'gender_target']
+].head(10))
+# Step 12: Save Dataset
+encoded_data.to_csv('titanic_encoded.csv', index=False)
+
+print("\nEncoded Dataset Saved Successfully!")
+```
+# OUTPUT:
+
+<img width="630" height="552" alt="Screenshot 2026-11-30 162146" src="https://github.com/user-attachments/assets/05961fed-e8e7-4bc6-b062-45c921445fb9" />
+
+# IMPLEMENTATION:
+
+1. The Titanic dataset is loaded using the Seaborn library.
+2. The dataset is checked for missing values, zero values, and data inconsistencies.
+3. A copy of the original dataset is created for performing encoding operations.
+4. Label Encoding is applied to convert categorical gender values into numerical values.
+5. Ordinal Encoding is applied to convert passenger class values into ordered numerical values.
+6. One-Hot Encoding is performed on the embarked column to create separate binary columns for each category.
+7. Binary Encoding is applied to convert gender categories into binary digits.
+8. Frequency, Target, and Count Encoding techniques are applied to convert categorical features into numerical representations.
+9. Feature Transformation techniques such as Log, Reciprocal, Square Root, and Square Transformation are applied to the Fare column.
+10. Box-Cox and Yeo-Johnson Power Transformation methods are applied to reduce the skewness of the data.
+11. The transformed values are displayed using a DataFrame and visualized using a histogram.
+12. Finally, the encoded dataset is saved as a CSV file using the to_csv() function.
+    
+# RESULT:
+
+Thus the expirement has been excecuted successfully and the results were obtained.
        
